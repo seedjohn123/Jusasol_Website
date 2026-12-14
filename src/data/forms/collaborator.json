@@ -1,0 +1,39 @@
+{
+  "seo": {
+    "title": "Join as Collaborators | JUSASOL",
+    "description": "Apply to collaborate with JUSASOL. This role is open to citizens of the United States, the United Kingdom, and Canada."
+  },
+  "heading": "Join as Collaborators",
+  "intro": "Kevin is our CTO. After you submit your interest, Kevin or another member of the team will email you as soon as possible. Please keep an eye on your inbox, including spam and promotions.",
+  "proposalLead": "If you are still unsure about how this collaboration works, review the proposal again.",
+  "proposalLabel": "Collaboration Proposal",
+  "proposalHref": "https://docs.google.com/document/d/1aks2wcqGdkvjuP7zLluECzAOYpTWfqhPjpEWKTEUTLY/edit?usp=sharing",
+  "recipientEmail": "KevinKoskela@jusasolllc.com",
+  "fields": {
+    "firstName": { "label": "First name", "placeholder": "Alex" },
+    "lastName": { "label": "Last name", "placeholder": "Morgan" },
+    "email": { "label": "Email", "placeholder": "you@email.com" },
+    "phone": { "label": "Phone number", "placeholder": "+1 351 465 2802" },
+    "linkedin": { "label": "LinkedIn URL (optional)", "placeholder": "https://www.linkedin.com/in/your-name" }
+  },
+  "citizenship": {
+    "legend": "This role is open only to citizens of the United States, the United Kingdom, and Canada. Are you a citizen of one of these countries?",
+    "mailLabel": "Citizenship",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "resume": {
+    "label": "Resume",
+    "hint": "PDF, DOC, or DOCX. 5 MB maximum.",
+    "tooLarge": "Resume must be 5 MB or smaller.",
+    "badType": "Upload a PDF, DOC, or DOCX file."
+  },
+  "submit": "Submit",
+  "submitHover": "Send now",
+  "subject": "Collaboration interest for JUSASOL",
+  "success": "Thank you. Kevin, our CTO, or another member of the team will email you as soon as possible. Please watch your inbox.",
+  "mailDraft": "Thank you. Your email app should open with this application to {{EMAIL}}. Attach your resume to that email, then send it so Kevin, our CTO, and the team can reply.",
+  "privacyPrefix": "By submitting this form, you agree to the ",
+  "privacyLink": "privacy policy",
+  "privacySuffix": "."
+}

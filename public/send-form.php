@@ -43,6 +43,11 @@ if ($website !== '') {
     respondOk();
 }
 
+$formKind = trim((string)($_POST['form'] ?? 'contact'));
+if ($formKind === 'collaborator') {
+    handleCollaborator($CONTACT_EMAIL, $SITE_NAME, $SMTP_CONFIG);
+}
+
 $name = trim((string)($_POST['name'] ?? ''));
 $email = trim((string)($_POST['email'] ?? ''));
 $phone = trim((string)($_POST['phone'] ?? ''));
@@ -297,6 +302,124 @@ function getClientIp(): string
     }
 
     return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+}
+
+function handleCollaborator(string $contactEmail, string $siteName, array $smtpConfig): void
+{
+    $firstName = trim((string)($_POST['firstName'] ?? ''));
+    $lastName = trim((string)($_POST['lastName'] ?? ''));
+    $email = trim((string)($_POST['email'] ?? ''));
+    $phone = trim((string)($_POST['phone'] ?? ''));
+    $linkedin = trim((string)($_POST['linkedin'] ?? ''));
+    $citizenship = trim((string)($_POST['citizenship'] ?? ''));
+
+    if ($firstName === '' || $lastName === '' || $email === '' || $phone === '' || $citizenship === '') {
+        respondError('Wypełnij wymagane pola.');
+    }
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        respondError('Podaj poprawny adres email.');
+    }
+
+    if (!in_array($citizenship, ['Yes', 'No'], true)) {
+        respondError('Wypełnij wymagane pola.');
+    }
+
+    if ($linkedin !== '') {
+        $linkedinOk = filter_var($linkedin, FILTER_VALIDATE_URL) !== false
+            && preg_match('/^https?:\/\//i', $linkedin) === 1;
+        if (!$linkedinOk) {
+            respondError('Podaj poprawny adres URL.');
+        }
+    }
+
+    $resume = $_FILES['resume'] ?? null;
+    if (!is_array($resume) || (int)($resume['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+        respondError('Wypełnij wymagane pola.');
+    }
+
+    $size = (int)($resume['size'] ?? 0);
+    if ($size <= 0 || $size > 5 * 1024 * 1024) {
+        respondError('Wypełnij wymagane pola.');
+    }
+
+    $originalName = (string)($resume['name'] ?? '');
+    $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+    $allowed = [
+        'pdf' => 'application/pdf',
+        'doc' => 'application/msword',
+        'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ];
+    if (!isset($allowed[$extension]) || !is_uploaded_file((string)$resume['tmp_name'])) {
+        respondError('Wypełnij wymagane pola.');
+    }
+
+    $clientIp = getClientIp();
+    if (!checkRateLimit($clientIp, 5, 3600)) {
+        respondError('Limit zgłoszeń został wyczerpany. Spróbuj ponownie później.', 429);
+    }
+
+    $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', basename($originalName)) ?: ('resume.' . $extension);
+    $binary = file_get_contents((string)$resume['tmp_name']);
+    if ($binary === false) {
+        respondError('Nie udało się wysłać wiadomości. Spróbuj ponownie później.', 500);
+    }
+
+    $fullName = $firstName . ' ' . $lastName;
+    $lines = [
+        'New collaboration interest from the JUSASOL website.',
+        '',
+        'First name: ' . $firstName,
+        'Last name: ' . $lastName,
+        'Email: ' . $email,
+        'Phone: ' . $phone,
+        'LinkedIn: ' . ($linkedin !== '' ? $linkedin : 'not provided'),
+        'Citizenship: ' . $citizenship,
+        'Resume: ' . $safeName,
+        'IP: ' . $clientIp,
+        'Date: ' . gmdate('Y-m-d H:i:s') . ' UTC',
+    ];
+    $bodyText = implode("\n", $lines);
+    $bodyHtml = nl2br(htmlspecialchars($bodyText, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+
+    $mixed = 'mixed_' . bin2hex(random_bytes(8));
+    $alt = 'alt_' . bin2hex(random_bytes(8));
+    $encoded = chunk_split(base64_encode($binary));
+    $mimeBody = '--' . $mixed . "\r\n";
+    $mimeBody .= 'Content-Type: multipart/alternative; boundary="' . $alt . "\"\r\n\r\n";
+    $mimeBody .= '--' . $alt . "\r\n";
+    $mimeBody .= "Content-Type: text/plain; charset=UTF-8\r\n";
+    $mimeBody .= "Content-Transfer-Encoding: 8bit\r\n\r\n";
+    $mimeBody .= $bodyText . "\r\n";
+    $mimeBody .= '--' . $alt . "\r\n";
+    $mimeBody .= "Content-Type: text/html; charset=UTF-8\r\n";
+    $mimeBody .= "Content-Transfer-Encoding: 8bit\r\n\r\n";
+    $mimeBody .= '<strong>' . htmlspecialchars($siteName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</strong><br><br>' . $bodyHtml . "\r\n";
+    $mimeBody .= '--' . $alt . "--\r\n";
+    $mimeBody .= '--' . $mixed . "\r\n";
+    $mimeBody .= 'Content-Type: ' . $allowed[$extension] . '; name="' . $safeName . "\"\r\n";
+    $mimeBody .= "Content-Transfer-Encoding: base64\r\n";
+    $mimeBody .= 'Content-Disposition: attachment; filename="' . $safeName . "\"\r\n\r\n";
+    $mimeBody .= $encoded . "\r\n";
+    $mimeBody .= '--' . $mixed . "--\r\n";
+
+    $payload = [
+        'subject' => 'Collaboration interest from ' . sanitizeHeaderValue($fullName),
+        'bodyText' => $bodyText,
+        'bodyMime' => $mimeBody,
+        'headers' => [
+            'MIME-Version: 1.0',
+            'Content-Type: multipart/mixed; boundary="' . $mixed . '"',
+            'Reply-To: "' . sanitizeHeaderValue($fullName) . '" <' . sanitizeHeaderValue($email) . '>',
+            'X-Mailer: PHP/' . PHP_VERSION,
+        ],
+    ];
+
+    if (!sendViaSmtp($smtpConfig, $contactEmail, $payload)) {
+        respondError('Nie udało się wysłać wiadomości. Spróbuj ponownie później.', 500);
+    }
+
+    respondOk();
 }
 
 function respondOk(): void

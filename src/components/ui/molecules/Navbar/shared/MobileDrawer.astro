@@ -9,6 +9,7 @@ interface Props {
 
 const { drawerMode = "mobile", locale = "pl" } = Astro.props;
 const headerData = getNovaCopy(locale).navigation;
+const joinHref = getNovaNavigationPath("/joincollaborator/", "en");
 const rootVisibility = drawerMode === "mobile" ? "lg:hidden" : "";
 const socialLinks = getNavDrawerSocialLinks();
 
@@ -152,6 +153,15 @@ function subId(index: number): string {
 					<!-- CTA as last menu item: same entry rhythm
           and appearance, no separate block at the bottom-->
 					<div class="ui-nav-drawer__item" style={`--stagger: ${menu.length}`}>
+						<a
+							href={joinHref}
+							class="ui-nav-drawer__link"
+							data-navbar-close
+						>
+							{headerData.join.label}
+						</a>
+					</div>
+					<div class="ui-nav-drawer__item" style={`--stagger: ${menu.length + 1}`}>
 						<a
 							href={getNovaNavigationPath(headerData.cta.href, locale)}
 							class="ui-nav-drawer__cta"

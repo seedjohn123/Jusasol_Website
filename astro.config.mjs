@@ -6,6 +6,7 @@ import { SITE_URL } from './site.config.mjs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
+import collaboratorDevPlugin from './src/server/collaborator-dev-plugin.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -37,7 +38,7 @@ export default defineConfig({
     }),
   ],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), collaboratorDevPlugin()],
     // Why: Agents and scripts write files in batches (JSON, .astro, tests).
     // Without this, Vite reloads the module when only some of the files
     // already exists, and says "Cannot find module" for those just created
