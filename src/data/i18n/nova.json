@@ -82,6 +82,11 @@
           "href": "#testimonials"
         }
       ],
+      "join": {
+        "label": "Dołącz",
+        "hoverLabel": "Aplikuj",
+        "href": "/joincollaborator/"
+      },
       "cta": {
         "label": "Kontakt",
         "hoverLabel": "Napisz do nas",
@@ -489,10 +494,10 @@
           {
             "icon": "code",
             "image": "/assets/images/leadership/technical-leader.jpg",
-            "imageAlt": "Dillon Oswalt, lider techniczny",
-            "leaderId": "dillon-oswalt",
-            "title": "Dillon Oswalt, lider techniczny",
-            "description": "Dillon Oswalt wspiera planowanie techniczne, koordynację rozwoju i wdrożenia. Przekłada wymagania na praktyczne podejście do budowy oprogramowania.",
+            "imageAlt": "Brian Heath, lider techniczny",
+            "leaderId": "brian-heath",
+            "title": "Brian Heath, lider techniczny",
+            "description": "Brian Heath wspiera planowanie techniczne, koordynację rozwoju i wdrożenia. Przekłada wymagania na praktyczne podejście do budowy oprogramowania.",
             "href": "#contact",
             "linkLabel": "Napisz do nas"
           }
@@ -634,6 +639,11 @@
           "href": "#testimonials"
         }
       ],
+      "join": {
+        "label": "Join",
+        "hoverLabel": "Apply",
+        "href": "/joincollaborator/"
+      },
       "cta": {
         "label": "Contact Us",
         "hoverLabel": "Let's talk",

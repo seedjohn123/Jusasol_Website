@@ -243,7 +243,7 @@
     form.addEventListener('submit', function(event) {
       event.preventDefault();
 
-      if (!form.checkValidity()) {
+      if (!validateAttachments(form) || !form.checkValidity()) {
         form.reportValidity();
         return;
       }
@@ -320,15 +320,47 @@
     initForms();
   }
 
+  function validateAttachments(form) {
+    var inputs = form.querySelectorAll('input[type="file"][data-max-bytes]');
+    var valid = true;
+    Array.prototype.forEach.call(inputs, function(input) {
+      var file = input.files && input.files[0];
+      input.setCustomValidity('');
+      if (!file) return;
+      var max = Number(input.getAttribute('data-max-bytes'));
+      if (max && file.size > max) {
+        input.setCustomValidity(input.getAttribute('data-file-too-large') || 'File is too large.');
+        valid = false;
+        return;
+      }
+      var accept = input.getAttribute('data-file-accept') || '';
+      if (accept) {
+        var ext = (file.name.split('.').pop() || '').toLowerCase();
+        var allowed = accept.split(',').map(function(item) { return item.trim().toLowerCase(); });
+        if (allowed.indexOf(ext) === -1) {
+          input.setCustomValidity(input.getAttribute('data-file-type') || 'This file type is not allowed.');
+          valid = false;
+        }
+      }
+    });
+    return valid;
+  }
+
   function fieldValue(el) {
     if (el.tagName === 'SELECT') {
       var option = el.options[el.selectedIndex];
       return option ? option.text.trim() : '';
     }
+    if (el.type === 'file') {
+      var file = el.files && el.files[0];
+      return file ? file.name + ' (attach this file before sending)' : '';
+    }
     return String(el.value || '').trim();
   }
 
   function mailDraftMessage(form) {
+    var custom = form.getAttribute('data-mail-draft-message');
+    if (custom) return custom;
     var recipient = form.getAttribute('data-form-recipient') || '';
     return 'Thank you. Your email program should open with this message to ' + (recipient || 'JUSASOL') + '. Please send that email so the team can reply.';
   }
@@ -338,15 +370,23 @@
     if (!recipient) return;
     var lines = [];
     Array.prototype.forEach.call(form.elements, function(el) {
-      if (!el.name || el.name === 'website' || el.type === 'submit' || el.type === 'button') return;
+      if (!el.name || el.name === 'website' || el.type === 'submit' || el.type === 'button' || el.type === 'hidden') return;
+      if ((el.type === 'radio' || el.type === 'checkbox') && !el.checked) return;
       var value = fieldValue(el);
       if (!value) return;
+      if (el.type === 'radio') {
+        var group = el.closest('[data-mail-label]');
+        var groupLabel = group ? group.getAttribute('data-mail-label') : el.name;
+        lines.push(groupLabel + ': ' + value);
+        return;
+      }
       var label = form.querySelector('label[for="' + el.id + '"]');
-      lines.push((label ? label.textContent.trim() : el.name) + ': ' + value);
+      lines.push((label ? label.textContent.replace(/\s+/g, ' ').trim() : el.name) + ': ' + value);
     });
-    var subject = form.querySelector('[name="leader"]')
-      ? 'Message for the JUSASOL leadership team'
-      : 'Project inquiry for JUSASOL';
+    var subject = form.getAttribute('data-form-subject')
+      || (form.querySelector('[name="leader"]')
+        ? 'Message for the JUSASOL leadership team'
+        : 'Project inquiry for JUSASOL');
     var mailto = 'mailto:' + recipient
       + '?subject=' + encodeURIComponent(subject)
       + '&body=' + encodeURIComponent(lines.join('\n'));

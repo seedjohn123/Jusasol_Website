@@ -16,7 +16,7 @@ export const BUILD_SCOPE = {
   // Allowlist of paths to keep in build. Empty [] = all.
   // Prefix works: '/pl' keeps '/pl/', '/pl/cookies/' etc.
   // 404 is always kept regardless of this list.
-  pages: ['/', '/pl', '/cookies', '/polityka-prywatnosci'],
+  pages: ['/', '/pl', '/cookies', '/polityka-prywatnosci', '/joincollaborator'],
   // Denylist — always removed from dist/ (dev-only, prototypes, demo).
   // Entry matches by first path segment. Dev and QA stay out of production build.
   forceRemove: ['starwind-demo', 'layout-test', 'roofing', 'dev', 'qa'],

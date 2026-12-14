@@ -11,6 +11,7 @@ export interface Props {
 
 const { theme = "light", locale = "pl" } = Astro.props;
 const headerData = getNovaCopy(locale).navigation;
+const joinHref = getNovaNavigationPath("/joincollaborator/", "en");
 
 // Why: floating navbar has two visual states. It's at the top of the page
 // with a transparent overlay embedded in the hero (absolute), and it goes on the scroll
@@ -64,9 +65,12 @@ const fixedShellClass = isDark
 			</nav>
 
 			<div class="relative z-[1010] flex shrink-0 items-center gap-2 sm:gap-3">
-				<!-- Dlaczego: globalny wzorzec przycisku (ui-button ui-button-primary ui-nav-cta)
-         instead of raw classes. Gives consistent hover (text swap + color slide) and dimensions
-				     z core.css. Wzorzec z NavbarMainCentered (layout Centered). -->
+				<a href={joinHref} class="ui-button ui-nav-join">
+					<span class="ui-button-text-wrap">
+						<span class="ui-button-text-default">{headerData.join.label}</span>
+						<span class="ui-button-text-hover">{headerData.join.hoverLabel}</span>
+					</span>
+				</a>
 				<a href={getNovaNavigationPath(headerData.cta.href, locale)} class="ui-button ui-button-primary ui-nav-cta hidden sm:flex">
 					<span class="ui-button-text-wrap">
 						<span class="ui-button-text-default">{headerData.cta.label}</span>
@@ -104,6 +108,12 @@ const fixedShellClass = isDark
 			</nav>
 
 			<div class="relative z-[1010] flex shrink-0 items-center gap-2 sm:gap-3">
+				<a href={joinHref} class="ui-button ui-nav-join">
+					<span class="ui-button-text-wrap">
+						<span class="ui-button-text-default">{headerData.join.label}</span>
+						<span class="ui-button-text-hover">{headerData.join.hoverLabel}</span>
+					</span>
+				</a>
 				<a href={getNovaNavigationPath(headerData.cta.href, locale)} class="ui-button ui-button-primary ui-nav-cta hidden sm:flex">
 					<span class="ui-button-text-wrap">
 						<span class="ui-button-text-default">{headerData.cta.label}</span>
@@ -182,13 +192,31 @@ const fixedShellClass = isDark
 	}
 
 	:global(html[data-theme="nova"] header[data-site-header-static] .ui-nav-cta),
-	:global(html[data-theme="nova"] header[data-site-header-fixed] .ui-nav-cta) {
+	:global(html[data-theme="nova"] header[data-site-header-fixed] .ui-nav-cta),
+	:global(html[data-theme="nova"] header[data-site-header-static] .ui-nav-join),
+	:global(html[data-theme="nova"] header[data-site-header-fixed] .ui-nav-join) {
 		border-radius: 9999px;
 		padding: 0.7rem 1.2rem;
-		background: #f7f1e6;
-		color: #5c3a24;
 		font-family: var(--font-sans);
 		font-size: 0.875rem;
 		letter-spacing: 0.02em;
+	}
+
+	:global(html[data-theme="nova"] header[data-site-header-static] .ui-nav-cta),
+	:global(html[data-theme="nova"] header[data-site-header-fixed] .ui-nav-cta) {
+		background: #f7f1e6;
+		color: #5c3a24;
+	}
+
+	:global(html[data-theme="nova"] header[data-site-header-static] .ui-nav-join),
+	:global(html[data-theme="nova"] header[data-site-header-fixed] .ui-nav-join) {
+		border: 1px solid rgb(255 253 249 / 0.7);
+		background: transparent;
+		color: #fffdf9;
+	}
+
+	:global(html[data-theme="nova"] header[data-site-header-static] .ui-nav-join:hover),
+	:global(html[data-theme="nova"] header[data-site-header-fixed] .ui-nav-join:hover) {
+		background: rgb(255 253 249 / 0.14);
 	}
 </style>
